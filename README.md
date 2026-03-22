@@ -55,6 +55,7 @@ go install github.com/wilmoore/p@latest
 p                  # Interactive session selector
 p .                # Create session in current directory
 p ~/projects/app   # Create session in specific directory
+p savvyai/pr        # Create session named "savvyai-pr"
 p ./revenue --name savvy-revenue   # Custom session name
 p --log            # Inspect and relaunch from history
 p --help           # Show help
@@ -91,10 +92,11 @@ Sessions:
 ```bash
 p .                             # Session named after current directory
 p ~/projects                    # Session named "projects"
+p savvyai/pr                    # Session named "savvyai-pr"
 p src/savvyai/revenue --name savvy-revenue
 ```
 
-- Session names default to the directory basename, or you can pin a custom label with `--name`.
+- Session names default to the directory basename. As a convenience, `owner/repo` paths default to `owner-repo` (e.g. `savvyai/pr` -> `savvyai-pr`). You can always pin a custom label with `--name`.
 - If a session name already exists and points at the same directory, `p` simply re-attaches instead of erroring.
 - Already inside tmux? `p` switches the current client seamlessly.
 

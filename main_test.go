@@ -1,8 +1,13 @@
 package main
 
-import "testing"
+import (
+	"path/filepath"
+	"testing"
+)
 
 func TestParseArgs(t *testing.T) {
+	t.Parallel()
+
 	tests := []struct {
 		name        string
 		args        []string
@@ -20,10 +25,13 @@ func TestParseArgs(t *testing.T) {
 		{"create name equals", []string{"proj", "--name=nice"}, commandCreate, "proj", "nice", false},
 		{"history extra", []string{"--log", "foo"}, 0, "", "", true},
 		{"unknown flag", []string{"proj", "--foo"}, 0, "", "", true},
+		{"name missing value", []string{"proj", "--name"}, 0, "", "", true},
 	}
 
 	for _, tt := range tests {
+		tt := tt
 		t.Run(tt.name, func(t *testing.T) {
+			t.Parallel()
 			cmd, err := parseArgs(tt.args)
 			if tt.wantErr {
 				if err == nil {
@@ -44,5 +52,58 @@ func TestParseArgs(t *testing.T) {
 				t.Fatalf("session name mismatch: got %q want %q", cmd.sessionName, tt.sessionName)
 			}
 		})
+	}
+}
+
+func TestOwnerRepoSessionName(t *testing.T) {
+	t.Parallel()
+
+	cases := []struct {
+		in   string
+		name string
+		ok   bool
+	}{
+		{in: "savvyai/pr", name: "savvyai-pr", ok: true},
+		{in: "foo/bar", name: "foo-bar", ok: true},
+		{in: "foo_bar/baz.qux", name: "foo_bar-baz.qux", ok: true},
+
+		{in: "", ok: false},
+		{in: "/foo/bar", ok: false},
+		{in: "~/foo/bar", ok: false},
+		{in: "./foo/bar", ok: false},
+		{in: "../foo/bar", ok: false},
+		{in: "foo/bar/", ok: false},
+		{in: "foo//bar", ok: false},
+		{in: "foo/bar/baz", ok: false},
+		{in: "foo/..", ok: false},
+		{in: "foo/.", ok: false},
+		{in: "foo/ba r", ok: false},
+		{in: "foo/bar\\baz", ok: false},
+	}
+
+	for _, tc := range cases {
+		tc := tc
+		t.Run(tc.in, func(t *testing.T) {
+			t.Parallel()
+			got, ok := ownerRepoSessionName(tc.in)
+			if ok != tc.ok {
+				t.Fatalf("ok=%v, want %v (name=%q)", ok, tc.ok, got)
+			}
+			if got != tc.name {
+				t.Fatalf("name=%q, want %q", got, tc.name)
+			}
+		})
+	}
+}
+
+func TestInferSessionName(t *testing.T) {
+	t.Parallel()
+
+	resolved := filepath.Join(string(filepath.Separator), "tmp", "pr")
+	if got := inferSessionName("savvyai/pr", resolved); got != "savvyai-pr" {
+		t.Fatalf("got %q, want %q", got, "savvyai-pr")
+	}
+	if got := inferSessionName("./savvyai/pr", resolved); got != filepath.Base(resolved) {
+		t.Fatalf("got %q, want %q", got, filepath.Base(resolved))
 	}
 }

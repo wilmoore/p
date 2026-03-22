@@ -1,5 +1,5 @@
 {
-  "lastSequence": 2,
+  "lastSequence": 4,
   "items": [
     {
       "id": 1,
@@ -23,6 +23,30 @@
       "source": "/pro:pr",
       "sourceBranch": "refactor/p-log-history-ui",
       "createdAt": "2026-03-10T12:45:00Z",
+      "status": "open"
+    },
+    {
+      "id": 3,
+      "title": "Auto-name sessions for owner/repo paths",
+      "description": "When invoking `p` with a path that is exactly two clean relative segments (e.g. `owner/repo`) and `--name` is omitted, default the session name to `owner-repo`. For all other paths, keep the current default (directory basename).",
+      "category": "feature",
+      "severity": "medium",
+      "fingerprint": "feature|3|auto-name-sessions-for-owner-repo-paths",
+      "source": "/pro:feature",
+      "sourceBranch": "feat/auto-savvyai-pr-invocation",
+      "createdAt": "2026-03-13T17:26:32Z",
+      "status": "in-progress"
+    },
+    {
+      "id": 4,
+      "title": "Session handoff doc references missing checklist",
+      "description": "`doc/.plan/session-handoff/sessions/session-2026-03-13T15-49-34-770Z-e487e396.md` includes an instruction to review an \"outstanding checklist\" but the document does not include one. Either add the checklist content or reword the instruction to match the document contents.",
+      "category": "debt",
+      "severity": "low",
+      "fingerprint": "debt|4|session-handoff-doc-references-missing-checklist",
+      "source": "/pro:pr",
+      "sourceBranch": "feat/auto-savvyai-pr-invocation",
+      "createdAt": "2026-03-13T19:06:03Z",
       "status": "open"
     }
   ]
