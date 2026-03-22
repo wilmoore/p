@@ -38,6 +38,7 @@ Examples:
   p              Select from existing sessions
   p .            Create session in current directory
   p ~/projects   Create session in ~/projects
+  p savvyai/pr   Create session named "savvyai-pr"
   p ./revenue --name savvy-revenue
   p --log        Inspect or relaunch recent sessions
 `
@@ -158,9 +159,59 @@ func buildSessionSpec(path, overrideName string) (*sessionSpec, error) {
 	}
 	sessionName := overrideName
 	if sessionName == "" {
-		sessionName = filepath.Base(resolved)
+		sessionName = inferSessionName(path, resolved)
 	}
 	return &sessionSpec{sessionName: sessionName, workingDir: resolved}, nil
+}
+
+func inferSessionName(pathArg, resolvedAbsDir string) string {
+	if name, ok := ownerRepoSessionName(pathArg); ok {
+		return name
+	}
+	return filepath.Base(resolvedAbsDir)
+}
+
+// ownerRepoSessionName returns an inferred session name ("owner-repo") for path args
+// that are exactly two clean relative segments ("owner/repo"). This is intentionally
+// strict to avoid opportunistic or surprising name derivation.
+func ownerRepoSessionName(pathArg string) (string, bool) {
+	if pathArg == "" {
+		return "", false
+	}
+	if strings.HasPrefix(pathArg, "/") || strings.HasPrefix(pathArg, "~") || strings.HasPrefix(pathArg, ".") {
+		return "", false
+	}
+	if strings.Contains(pathArg, "\\") {
+		return "", false
+	}
+	parts := strings.Split(pathArg, "/")
+	if len(parts) != 2 {
+		return "", false
+	}
+	owner := parts[0]
+	repo := parts[1]
+	if !isCleanOwnerRepoSegment(owner) || !isCleanOwnerRepoSegment(repo) {
+		return "", false
+	}
+	return owner + "-" + repo, true
+}
+
+func isCleanOwnerRepoSegment(seg string) bool {
+	if seg == "" || seg == "." || seg == ".." {
+		return false
+	}
+	for i := 0; i < len(seg); i++ {
+		b := seg[i]
+		switch {
+		case b >= 'a' && b <= 'z':
+		case b >= 'A' && b <= 'Z':
+		case b >= '0' && b <= '9':
+		case b == '.' || b == '_' || b == '-':
+		default:
+			return false
+		}
+	}
+	return true
 }
 
 func resolvePath(path string) (string, error) {

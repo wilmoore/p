@@ -1,5 +1,5 @@
 {
-  "lastSequence": 14,
+  "lastSequence": 15,
   "entries": [
     {
       "number": 1,
@@ -78,6 +78,14 @@
       "file": "doc/decisions/014-friendly-errors-with-debug-mode.md",
       "branches": [
         "refactor/p-log-history-ui"
+      ]
+    },
+    {
+      "number": 15,
+      "title": "Strict owner/repo session auto-naming",
+      "file": "doc/decisions/015-strict-owner-repo-session-auto-naming.md",
+      "branches": [
+        "feat/auto-savvyai-pr-invocation"
       ]
     }
   ]
