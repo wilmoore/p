@@ -1,5 +1,5 @@
 {
-  "lastSequence": 15,
+  "lastSequence": 16,
   "entries": [
     {
       "number": 1,
@@ -86,6 +86,14 @@
       "file": "doc/decisions/015-strict-owner-repo-session-auto-naming.md",
       "branches": [
         "feat/auto-savvyai-pr-invocation"
+      ]
+    },
+    {
+      "number": 16,
+      "title": "tmux exact-target syntax and session name sanitization",
+      "file": "doc/decisions/016-tmux-exact-target-syntax-and-session-name-sanitization.md",
+      "branches": [
+        "fix/p-cant-find-pane-cpp"
       ]
     }
   ]
