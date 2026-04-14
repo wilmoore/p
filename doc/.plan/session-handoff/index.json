@@ -14,6 +14,71 @@
       "recentCommit": "4bc0eda Merge pull request #16 from wilmoore/feat/session-enhancements",
       "backlogSummary": "- In-progress items: unknown (no readable backlog)",
       "note": "merged in #17"
+    },
+    {
+      "id": "session-2026-03-13T15-49-34-770Z-e487e396",
+      "filename": "session-2026-03-13T15-49-34-770Z-e487e396.md",
+      "relativePath": "sessions/session-2026-03-13T15-49-34-770Z-e487e396.md",
+      "status": "pending",
+      "createdAt": "2026-03-13T15:49:34.770Z",
+      "updatedAt": "2026-03-13T15:49:34.770Z",
+      "trigger": "plugin.initialize",
+      "branch": "main",
+      "workingTree": "clean",
+      "recentCommit": "97e67f6 Merge pull request #18 from wilmoore/refactor/p-log-history-ui",
+      "backlogSummary": "- In-progress items: 1 (latest: Refactor history selector UI and error messaging)"
+    },
+    {
+      "id": "session-2026-04-02T20-17-24-004Z-b0916696",
+      "filename": "session-2026-04-02T20-17-24-004Z-b0916696.md",
+      "relativePath": "sessions/session-2026-04-02T20-17-24-004Z-b0916696.md",
+      "status": "pending",
+      "createdAt": "2026-04-02T20:17:24.004Z",
+      "updatedAt": "2026-04-02T20:17:24.004Z",
+      "trigger": "plugin.initialize",
+      "branch": "main",
+      "workingTree": "dirty",
+      "recentCommit": "3bb1ab1 Merge pull request #19 from wilmoore/feat/auto-savvyai-pr-invocation",
+      "backlogSummary": "- In-progress items: 2 (latest: Auto-name sessions for owner/repo paths)"
+    },
+    {
+      "id": "session-2026-04-14T00-40-46-781Z-25d6ebb8",
+      "filename": "session-2026-04-14T00-40-46-781Z-25d6ebb8.md",
+      "relativePath": "sessions/session-2026-04-14T00-40-46-781Z-25d6ebb8.md",
+      "status": "pending",
+      "createdAt": "2026-04-14T00:40:46.781Z",
+      "updatedAt": "2026-04-14T00:40:46.781Z",
+      "trigger": "plugin.initialize",
+      "branch": "fix/p-cant-find-pane-cpp",
+      "workingTree": "dirty",
+      "recentCommit": "3bb1ab1 Merge pull request #19 from wilmoore/feat/auto-savvyai-pr-invocation",
+      "backlogSummary": "- In-progress items: 3 (latest: `p llama.cpp` fails with `can't find pane: cpp`)"
+    },
+    {
+      "id": "session-2026-04-14T01-02-59-434Z-3442856e",
+      "filename": "session-2026-04-14T01-02-59-434Z-3442856e.md",
+      "relativePath": "sessions/session-2026-04-14T01-02-59-434Z-3442856e.md",
+      "status": "pending",
+      "createdAt": "2026-04-14T01:02:59.434Z",
+      "updatedAt": "2026-04-14T01:02:59.434Z",
+      "trigger": "plugin.initialize",
+      "branch": "fix/p-cant-find-pane-cpp",
+      "workingTree": "dirty",
+      "recentCommit": "3bb1ab1 Merge pull request #19 from wilmoore/feat/auto-savvyai-pr-invocation",
+      "backlogSummary": "- In-progress items: 3 (latest: `p llama.cpp` fails with `can't find pane: cpp`)"
+    },
+    {
+      "id": "session-2026-04-14T01-03-44-433Z-17e6e5a8",
+      "filename": "session-2026-04-14T01-03-44-433Z-17e6e5a8.md",
+      "relativePath": "sessions/session-2026-04-14T01-03-44-433Z-17e6e5a8.md",
+      "status": "pending",
+      "createdAt": "2026-04-14T01:03:44.433Z",
+      "updatedAt": "2026-04-14T01:03:44.433Z",
+      "trigger": "plugin.initialize",
+      "branch": "fix/p-cant-find-pane-cpp",
+      "workingTree": "dirty",
+      "recentCommit": "3bb1ab1 Merge pull request #19 from wilmoore/feat/auto-savvyai-pr-invocation",
+      "backlogSummary": "- In-progress items: 3 (latest: `p llama.cpp` fails with `can't find pane: cpp`)"
     }
   ]
 }

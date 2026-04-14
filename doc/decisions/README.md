@@ -33,3 +33,4 @@ We use the [Michael Nygard format](https://cognitect.com/blog/2011/11/15/documen
 - [013. Shared Selector Engine for Terminal UI](013-shared-selector-engine.md)
 - [014. Friendly Errors with Opt-in Debug Detail](014-friendly-errors-with-debug-mode.md)
 - [015. Strict owner/repo session auto-naming](015-strict-owner-repo-session-auto-naming.md)
+- [016. tmux exact-target syntax and session name sanitization](016-tmux-exact-target-syntax-and-session-name-sanitization.md)

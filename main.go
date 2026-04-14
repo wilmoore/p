@@ -16,7 +16,7 @@ import (
 )
 
 // Version is set at build time via -ldflags "-X main.Version=vX.Y.Z"
-var Version = "dev"
+var Version = "0.3.1"
 
 const usage = `p - minimal tmux session switcher
 
@@ -161,6 +161,8 @@ func buildSessionSpec(path, overrideName string) (*sessionSpec, error) {
 	if sessionName == "" {
 		sessionName = inferSessionName(path, resolved)
 	}
+	// Sanitize to match tmux's character handling rules
+	sessionName = tmux.SanitizeSessionName(sessionName)
 	return &sessionSpec{sessionName: sessionName, workingDir: resolved}, nil
 }
 
