@@ -48,7 +48,7 @@ func ListSessions() ([]Session, error) {
 
 // GetSessionPath returns the directory the session was created in.
 func GetSessionPath(sessionName string) (string, error) {
-	cmd := exec.Command("tmux", "-f", "/dev/null", "display-message", "-p", "-t", "="+sessionName, "#{session_path}")
+	cmd := exec.Command("tmux", "-f", "/dev/null", "display-message", "-p", "-t", "="+sessionName+":", "#{session_path}")
 	var stdout, stderr bytes.Buffer
 	cmd.Stdout = &stdout
 	cmd.Stderr = &stderr
