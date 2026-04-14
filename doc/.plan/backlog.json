@@ -1,5 +1,5 @@
 {
-  "lastSequence": 4,
+  "lastSequence": 5,
   "items": [
     {
       "id": 1,
@@ -48,6 +48,18 @@
       "sourceBranch": "feat/auto-savvyai-pr-invocation",
       "createdAt": "2026-03-13T19:06:03Z",
       "status": "open"
+    },
+    {
+      "id": 5,
+      "title": "`p llama.cpp` fails with `can't find pane: cpp`",
+      "description": "## Steps to reproduce\n1. `cd /Users/wilmooreiii/Documents/src`\n2. `mkdir -p modeling`\n3. `mkdir -p llama.cpp`\n4. `p llama.cpp`\n\n## Expected behavior\n`p llama.cpp` should behave like running `p <project-dir>`: create or attach to a tmux session rooted at `/Users/wilmooreiii/Documents/src/llama.cpp` when the directory exists.\n\n## Actual behavior\n`p llama.cpp` prints `can't find pane: cpp` and does not attach/create the expected session.\n\n## Environment\n- OS: Darwin innersOnly-MacBook-Pro.local 25.3.0 (arm64)\n- tmux: 3.6a\n- p: dev\n- p path: /Users/wilmooreiii/.asdf/shims/p\n- Repro from outside tmux\n\n## Severity\nBlocks work",
+      "category": "bug",
+      "severity": "critical",
+      "fingerprint": "bug|5|p-llama-cpp-fails-cant-find-pane-cpp",
+      "source": "/pro:bug",
+      "sourceBranch": "fix/p-cant-find-pane-cpp",
+      "createdAt": "2026-04-02T20:34:45Z",
+      "status": "completed"
     }
   ]
 }
