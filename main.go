@@ -161,6 +161,8 @@ func buildSessionSpec(path, overrideName string) (*sessionSpec, error) {
 	if sessionName == "" {
 		sessionName = inferSessionName(path, resolved)
 	}
+	// Sanitize to match tmux's character handling rules
+	sessionName = tmux.SanitizeSessionName(sessionName)
 	return &sessionSpec{sessionName: sessionName, workingDir: resolved}, nil
 }
 

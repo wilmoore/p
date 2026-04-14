@@ -19,9 +19,31 @@ const (
 	LaunchActionAttachExisting LaunchAction = "attach-existing"
 )
 
+// SanitizeSessionName sanitizes a session name to match tmux's character rules.
+// tmux replaces invalid characters (anything other than alphanumerics, -, _, :, @) with _.
+// For example, "llama.cpp" becomes "llama_cpp".
+func SanitizeSessionName(name string) string {
+	if name == "" {
+		return name
+	}
+	result := make([]byte, 0, len(name))
+	for i := 0; i < len(name); i++ {
+		c := name[i]
+		switch {
+		case (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9'):
+			result = append(result, c)
+		case c == '-' || c == '_' || c == ':' || c == '@':
+			result = append(result, c)
+		default:
+			result = append(result, '_')
+		}
+	}
+	return string(result)
+}
+
 // exactTmuxName prefixes a session/window name with "=" to use tmux's exact-target syntax.
 // This prevents tmux from interpreting dots in names as pane separators.
-// For example, "llama.cpp" becomes "=llama.cpp" to match the exact session name,
+// For example, "llama_cpp" becomes "=llama_cpp" to match the exact session name,
 // not a window or pane within it.
 func exactTmuxName(name string) string {
 	return "=" + name
