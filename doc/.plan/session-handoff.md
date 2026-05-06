@@ -1,9 +1,9 @@
 # Session Handoff Ledger
 
-Updated: 2026-04-14T01:03:44.466Z
-Current session: session-2026-04-14T01-03-44-433Z-17e6e5a8
+Updated: 2026-05-06T05:14:19.211Z
+Current session: session-2026-05-06T05-14-19-170Z-bf57e8a8
 
-## Outstanding Snapshots (5)
+## Outstanding Snapshots (7)
 
 1. [pending] session-2026-03-13T15-49-34-770Z-e487e396 — main (clean)
    File: doc/.plan/session-handoff/sessions/session-2026-03-13T15-49-34-770Z-e487e396.md
@@ -24,6 +24,14 @@ Current session: session-2026-04-14T01-03-44-433Z-17e6e5a8
 5. [pending] session-2026-04-14T01-03-44-433Z-17e6e5a8 — fix/p-cant-find-pane-cpp (dirty)
    File: doc/.plan/session-handoff/sessions/session-2026-04-14T01-03-44-433Z-17e6e5a8.md
    Updated: 2026-04-14T01:03:44.433Z
+
+6. [pending] session-2026-05-06T05-14-18-276Z-bda049fa — feat/session-snapshot-restore (dirty)
+   File: doc/.plan/session-handoff/sessions/session-2026-05-06T05-14-18-276Z-bda049fa.md
+   Updated: 2026-05-06T05:14:18.276Z
+
+7. [pending] session-2026-05-06T05-14-19-170Z-bf57e8a8 — feat/session-snapshot-restore (dirty)
+   File: doc/.plan/session-handoff/sessions/session-2026-05-06T05-14-19-170Z-bf57e8a8.md
+   Updated: 2026-05-06T05:14:19.170Z
 
 ## Recent Activity
 

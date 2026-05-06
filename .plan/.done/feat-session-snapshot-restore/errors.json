@@ -1,0 +1,30 @@
+{
+  "attempts": [
+    {
+      "timestamp": "2026-05-06T04:19:42Z",
+      "tool": "Bash",
+      "error": "gh auth status 2>&1",
+      "status": "unresolved"
+    },
+    {
+      "timestamp": "2026-05-06T04:20:53Z",
+      "tool": "Bash",
+      "error": "gh auth login -h github.com",
+      "status": "unresolved"
+    },
+    {
+      "timestamp": "2026-05-06T04:21:01Z",
+      "tool": "Bash",
+      "error": "unset GITHUB_TOKEN && gh auth login -h github.com -p ssh -w",
+      "status": "unresolved"
+    },
+    {
+      "timestamp": "2026-05-06T04:21:10Z",
+      "tool": "Bash",
+      "error": "git push -u origin feat/session-snapshot-restore 2>&1",
+      "status": "unresolved"
+    }
+  ],
+  "strikeCount": 1,
+  "lastErrorHash": "edd49984"
+}
