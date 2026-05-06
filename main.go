@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"time"
@@ -25,6 +26,8 @@ Usage:
   p <path>                   Create new session in directory (use . for current directory)
   p <path> --name <custom>   Create session with a custom name
   p --log                    Browse session history ledger
+  p --snapshot               Save current sessions state for later restore
+  p --restore                Restore sessions from last snapshot
   p --version                Show version information
   p --help                   Show this help message
 
@@ -65,6 +68,10 @@ func run() error {
 		return nil
 	case commandHistory:
 		return showHistory()
+	case commandSnapshot:
+		return snapshotCurrentState()
+	case commandRestore:
+		return restoreFromSnapshot()
 	case commandCreate:
 		return createSessionFromPath(cmd.path, cmd.sessionName)
 	case commandSelector:
@@ -114,6 +121,186 @@ func showHistory() error {
 		return fmt.Errorf(i18n.ErrHistoryMissingTargetDir)
 	}
 	return createSessionFromPath(choice.TargetDir, choice.SessionName)
+}
+
+func snapshotCurrentState() error {
+	sessions, err := tmux.ListSessions()
+	if err != nil {
+		if tmux.IsNoServerError(err) {
+			fmt.Println("No tmux server running - nothing to snapshot")
+			return nil
+		}
+		return err
+	}
+
+	if len(sessions) == 0 {
+		fmt.Println("No sessions to snapshot")
+		return nil
+	}
+
+	var snapshots []history.SessionSnapshot
+	for _, s := range sessions {
+		// Get session path
+		path, err := tmux.GetSessionPath(s.Name)
+		if err != nil {
+			path = ""
+		}
+
+		// Get windows
+		var windows []history.Window
+		if tmuxWindows, err := tmux.ListWindows(s.Name); err == nil {
+			windows = make([]history.Window, len(tmuxWindows))
+			for i, w := range tmuxWindows {
+				windows[i] = history.Window{
+					Index: w.Index,
+					Name:  w.Name,
+					Path:  w.Path,
+				}
+			}
+		}
+
+		snapshots = append(snapshots, history.SessionSnapshot{
+			Name:    s.Name,
+			Path:    path,
+			Windows: windows,
+		})
+	}
+
+	snapshot := history.Snapshot{
+		Timestamp: time.Now(),
+		Sessions:  snapshots,
+	}
+
+	if err := history.SaveSnapshot(snapshot); err != nil {
+		return err
+	}
+
+	fmt.Printf("Snapshot saved: %d session(s)\n", len(snapshots))
+	for _, s := range snapshots {
+		windowInfo := ""
+		if len(s.Windows) > 0 {
+			names := make([]string, len(s.Windows))
+			for i, w := range s.Windows {
+				names[i] = w.Name
+			}
+			windowInfo = fmt.Sprintf(" [%s]", strings.Join(names, ", "))
+		}
+		fmt.Printf("  • %s%s\n", s.Name, windowInfo)
+	}
+	return nil
+}
+
+func restoreFromSnapshot() error {
+	snapshot, err := history.LoadSnapshot()
+	if err != nil {
+		return err
+	}
+	if snapshot == nil {
+		fmt.Println("No snapshot found. Use 'p --snapshot' to save current state.")
+		return nil
+	}
+
+	// Get currently running sessions
+	existingSessions := make(map[string]bool)
+	if sessions, err := tmux.ListSessions(); err == nil {
+		for _, s := range sessions {
+			existingSessions[s.Name] = true
+		}
+	}
+
+	var toRestore []history.SessionSnapshot
+	for _, s := range snapshot.Sessions {
+		// Skip if session already exists
+		if existingSessions[s.Name] {
+			continue
+		}
+
+		// Skip if directory doesn't exist
+		if s.Path == "" {
+			continue
+		}
+		if info, err := os.Stat(s.Path); err != nil || !info.IsDir() {
+			continue
+		}
+
+		toRestore = append(toRestore, s)
+	}
+
+	if len(toRestore) == 0 {
+		fmt.Printf("No sessions to restore (snapshot from %s)\n", snapshot.Timestamp.Format("2006-01-02 15:04:05"))
+		fmt.Println("All sessions already running or directories missing.")
+		return nil
+	}
+
+	// Restore each session
+	fmt.Printf("Restoring %d session(s) from snapshot (%s):\n", len(toRestore), snapshot.Timestamp.Format("2006-01-02 15:04:05"))
+	for _, s := range toRestore {
+		if err := restoreSessionFromSnapshot(s); err != nil {
+			fmt.Fprintf(os.Stderr, "  ✗ %s: %v\n", s.Name, err)
+			continue
+		}
+		windowInfo := ""
+		if len(s.Windows) > 0 {
+			names := make([]string, len(s.Windows))
+			for i, w := range s.Windows {
+				names[i] = w.Name
+			}
+			windowInfo = fmt.Sprintf(" [%s]", strings.Join(names, ", "))
+		}
+		fmt.Printf("  ✓ %s%s\n", s.Name, windowInfo)
+	}
+
+	fmt.Println("\nUse 'p' to select and attach to a restored session.")
+	return nil
+}
+
+func restoreSessionFromSnapshot(s history.SessionSnapshot) error {
+	// Create detached session
+	args := []string{"-f", "/dev/null", "new-session", "-d", "-s", s.Name, "-c", s.Path}
+	cmd := exec.Command("tmux", args...)
+	if err := cmd.Run(); err != nil {
+		return fmt.Errorf("failed to create session: %w", err)
+	}
+
+	// Configure session (vi-mode, styling)
+	tmux.ConfigureSession(s.Name)
+
+	// Restore windows from saved state, or use defaults
+	if len(s.Windows) > 0 {
+		restoreWindows(s.Name, s.Path, s.Windows)
+	} else {
+		tmux.CreateDefaultWindows(s.Name, s.Path)
+	}
+
+	return nil
+}
+
+func restoreWindows(sessionName, defaultPath string, windows []history.Window) {
+	if len(windows) == 0 {
+		return
+	}
+
+	// Rename first window (already created with session)
+	runTmuxSilent("rename-window", "-t", "="+sessionName+":0", windows[0].Name)
+
+	// Create additional windows
+	for i := 1; i < len(windows); i++ {
+		w := windows[i]
+		path := w.Path
+		if path == "" {
+			path = defaultPath
+		}
+		runTmuxSilent("new-window", "-t", "="+sessionName+":", "-c", path, "-n", w.Name)
+	}
+
+	// Select window 0
+	runTmuxSilent("select-window", "-t", "="+sessionName+":0")
+}
+
+func runTmuxSilent(args ...string) {
+	fullArgs := append([]string{"-f", "/dev/null"}, args...)
+	cmd := exec.Command("tmux", fullArgs...)
+	_ = cmd.Run()
 }
 
 // createSessionFromPath creates (or attaches to) a tmux session in the specified directory.
@@ -251,6 +438,7 @@ func logLaunch(action history.Action, sessionName, targetDir string) {
 			targetDir = abs
 		}
 	}
+
 	entry := history.Entry{
 		Timestamp:   time.Now(),
 		Action:      action,
@@ -269,6 +457,8 @@ const (
 	commandSelector commandKind = iota
 	commandCreate
 	commandHistory
+	commandSnapshot
+	commandRestore
 	commandVersion
 	commandHelp
 )
@@ -293,6 +483,16 @@ func parseArgs(args []string) (*command, error) {
 			return nil, fmt.Errorf("--log cannot be combined with other arguments")
 		}
 		return &command{kind: commandHistory}, nil
+	case "--snapshot":
+		if len(args) > 1 {
+			return nil, fmt.Errorf("--snapshot cannot be combined with other arguments")
+		}
+		return &command{kind: commandSnapshot}, nil
+	case "--restore":
+		if len(args) > 1 {
+			return nil, fmt.Errorf("--restore cannot be combined with other arguments")
+		}
+		return &command{kind: commandRestore}, nil
 	}
 
 	cmd := &command{kind: commandCreate, path: args[0]}

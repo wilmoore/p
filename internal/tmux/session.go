@@ -4,12 +4,20 @@ import (
 	"bytes"
 	"fmt"
 	"os/exec"
+	"strconv"
 	"strings"
 )
 
 // Session represents a tmux session.
 type Session struct {
 	Name string
+}
+
+// Window represents a tmux window.
+type Window struct {
+	Index int    `json:"index"`
+	Name  string `json:"name"`
+	Path  string `json:"path,omitempty"`
 }
 
 // ListSessions returns all existing tmux sessions.
@@ -44,6 +52,46 @@ func ListSessions() ([]Session, error) {
 	}
 
 	return sessions, nil
+}
+
+// ListWindows returns all windows for a session.
+// Returns empty slice if session doesn't exist or on error.
+func ListWindows(sessionName string) ([]Window, error) {
+	cmd := exec.Command("tmux", "-f", "/dev/null", "list-windows",
+		"-t", "="+sessionName+":",
+		"-F", "#{window_index}|#{window_name}|#{pane_current_path}")
+	var stdout, stderr bytes.Buffer
+	cmd.Stdout = &stdout
+	cmd.Stderr = &stderr
+
+	if err := cmd.Run(); err != nil {
+		return nil, err
+	}
+
+	output := strings.TrimSpace(stdout.String())
+	if output == "" {
+		return nil, nil
+	}
+
+	lines := strings.Split(output, "\n")
+	windows := make([]Window, 0, len(lines))
+	for _, line := range lines {
+		parts := strings.SplitN(line, "|", 3)
+		if len(parts) < 2 {
+			continue
+		}
+		idx, _ := strconv.Atoi(parts[0])
+		w := Window{
+			Index: idx,
+			Name:  parts[1],
+		}
+		if len(parts) == 3 {
+			w.Path = parts[2]
+		}
+		windows = append(windows, w)
+	}
+
+	return windows, nil
 }
 
 // GetSessionPath returns the directory the session was created in.

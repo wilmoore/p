@@ -55,9 +55,11 @@ go install github.com/wilmoore/p@latest
 p                  # Interactive session selector
 p .                # Create session in current directory
 p ~/projects/app   # Create session in specific directory
-p savvyai/pr        # Create session named "savvyai-pr"
+p savvyai/pr       # Create session named "savvyai-pr"
 p ./revenue --name savvy-revenue   # Custom session name
 p --log            # Inspect and relaunch from history
+p --snapshot       # Save current sessions for later restore
+p --restore        # Restore sessions from last snapshot
 p --help           # Show help
 p --version        # Show version
 ```
@@ -108,7 +110,27 @@ Forgot what you were working on yesterday? Use the history ledger:
 p --log
 ```
 
-You’ll see the familiar selector populated with recent launches (session, action, timestamp, directories). Filter just like the main view, press **Enter** to relaunch a highlighted entry, or **Esc** to exit after inspecting. History is stored at `${XDG_STATE_HOME:-~/.local/state}/p/session-log.jsonl` (override with `P_HISTORY_PATH`).
+You'll see the familiar selector populated with recent launches (session, action, timestamp, directories). Filter just like the main view, press **Enter** to relaunch a highlighted entry, or **Esc** to exit after inspecting. History is stored at `${XDG_STATE_HOME:-~/.local/state}/p/session-log.jsonl` (override with `P_HISTORY_PATH`).
+
+### Session Snapshot & Restore
+
+After a tmux server restart (or crash), restore your sessions:
+
+```bash
+# Save current state (do this before shutdown or periodically)
+p --snapshot
+
+# After tmux server restarts, restore all sessions
+p --restore
+```
+
+Snapshot captures:
+- All running session names and directories
+- Window names and per-window paths
+
+Restore recreates sessions that aren't already running, applying `p`'s standard configuration (vi-mode, styling, default windows).
+
+Snapshot is stored at `${XDG_STATE_HOME:-~/.local/state}/p/snapshot.json`.
 
 ### Workflows
 

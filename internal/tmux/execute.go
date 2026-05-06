@@ -57,7 +57,7 @@ func exactWindowTarget(sessionName string, windowIndex string) string {
 // Applies p's configuration to ensure consistent styling regardless of how the session was created.
 func AttachToSession(sessionName string) error {
 	// Configure the session before attaching (ensures consistent styling)
-	configureSession(sessionName)
+	ConfigureSession(sessionName)
 
 	// Check if we're inside tmux
 	if os.Getenv("TMUX") != "" {
@@ -87,8 +87,8 @@ func CreateSession(sessionName, workingDir string) (LaunchAction, error) {
 		return "", err
 	}
 
-	configureSession(sessionName)
-	createDefaultWindows(sessionName, workingDir)
+	ConfigureSession(sessionName)
+	CreateDefaultWindows(sessionName, workingDir)
 	return LaunchActionCreate, nil
 }
 
@@ -195,9 +195,9 @@ func fingerprintPath(p string) (pathFingerprint, error) {
 	return fp, nil
 }
 
-// createDefaultWindows creates default windows for a new session based on P_WINDOWS env var.
+// CreateDefaultWindows creates default windows for a new session based on P_WINDOWS env var.
 // Default: home,cmd
-func createDefaultWindows(sessionName, workingDir string) {
+func CreateDefaultWindows(sessionName, workingDir string) {
 	// Get window names from env or use default
 	windowsEnv := os.Getenv("P_WINDOWS")
 	if windowsEnv == "" {
@@ -224,10 +224,10 @@ func createDefaultWindows(sessionName, workingDir string) {
 	runTmuxSilent("select-window", "-t", exactWindowTarget(sessionName, "0"))
 }
 
-// configureSession injects minimal ergonomic defaults into a tmux session.
+// ConfigureSession injects minimal ergonomic defaults into a tmux session.
 // Per ADR-002: vi-style copy mode bindings
 // Per ADR-005: color-agnostic status bar styling
-func configureSession(sessionName string) {
+func ConfigureSession(sessionName string) {
 	target := exactSessionTarget(sessionName)
 
 	// Vi-style copy mode (ADR-002)
