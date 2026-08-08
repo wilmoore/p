@@ -17,7 +17,7 @@ import (
 )
 
 // Version is set at build time via -ldflags "-X main.Version=vX.Y.Z"
-var Version = "0.3.1"
+var Version = "0.4.0"
 
 const usage = `p - minimal tmux session switcher
 

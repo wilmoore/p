@@ -1,5 +1,5 @@
 {
-  "lastSequence": 11,
+  "lastSequence": 17,
   "entries": [
     {
       "branch": "mvp/p",
@@ -45,6 +45,12 @@
       "branch": "feat/session-enhancements",
       "adrs": [
         "011-session-history-ledger.md"
+      ]
+    },
+    {
+      "branch": "feat/session-snapshot-restore",
+      "adrs": [
+        "017-explicit-snapshots-for-session-restore.md"
       ]
     }
   ]

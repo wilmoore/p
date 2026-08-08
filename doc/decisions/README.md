@@ -34,3 +34,4 @@ We use the [Michael Nygard format](https://cognitect.com/blog/2011/11/15/documen
 - [014. Friendly Errors with Opt-in Debug Detail](014-friendly-errors-with-debug-mode.md)
 - [015. Strict owner/repo session auto-naming](015-strict-owner-repo-session-auto-naming.md)
 - [016. tmux exact-target syntax and session name sanitization](016-tmux-exact-target-syntax-and-session-name-sanitization.md)
+- [017. Explicit snapshots for session restore](017-explicit-snapshots-for-session-restore.md)

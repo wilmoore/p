@@ -185,9 +185,9 @@ func logFilePath() (string, error) {
 
 // SessionSnapshot represents a saved session state for restoration.
 type SessionSnapshot struct {
-	Name      string   `json:"name"`
-	Path      string   `json:"path"`
-	Windows   []Window `json:"windows,omitempty"`
+	Name    string   `json:"name"`
+	Path    string   `json:"path"`
+	Windows []Window `json:"windows,omitempty"`
 }
 
 // Snapshot represents the saved state of all sessions.

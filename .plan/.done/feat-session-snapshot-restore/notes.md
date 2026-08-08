@@ -2,6 +2,7 @@
 
 **Branch:** `feat/session-snapshot-restore`
 **Based on:** `spike/session-store-restore-facility`
+**Status:** Implemented
 
 ## Summary
 
@@ -62,3 +63,15 @@ tmux kill-session -t some-session
 # Restore from snapshot
 p --restore
 ```
+
+Automated verification completed during PR preparation:
+
+- `make check` passed with `GOCACHE=/tmp/p-go-build-cache`.
+- `golangci-lint run --fast --timeout 5m --concurrency 2` passed.
+- `git diff --check` passed.
+- CodeRabbit review was attempted but its free CLI allowance was rate-limited; prior review artifacts remain archived with this plan.
+
+## Related ADRs
+
+- [ADR-016: tmux exact-target syntax and session name sanitization](../../../doc/decisions/016-tmux-exact-target-syntax-and-session-name-sanitization.md)
+- [ADR-017: Explicit snapshots for session restore](../../../doc/decisions/017-explicit-snapshots-for-session-restore.md)
