@@ -8,6 +8,69 @@ import (
 	"time"
 )
 
+func TestSaveAndLoadSnapshot(t *testing.T) {
+	stateDir := t.TempDir()
+	t.Setenv("XDG_STATE_HOME", stateDir)
+
+	snapshot := Snapshot{
+		Timestamp: time.Now(),
+		Sessions: []SessionSnapshot{
+			{
+				Name: "test-session",
+				Path: "/tmp/test",
+				Windows: []Window{
+					{Index: 0, Name: "home", Path: "/tmp/test"},
+					{Index: 1, Name: "cmd", Path: "/tmp/test"},
+				},
+			},
+			{
+				Name: "another-session",
+				Path: "/tmp/another",
+				Windows: []Window{
+					{Index: 0, Name: "main", Path: "/tmp/another"},
+				},
+			},
+		},
+	}
+
+	if err := SaveSnapshot(snapshot); err != nil {
+		t.Fatalf("save snapshot failed: %v", err)
+	}
+
+	loaded, err := LoadSnapshot()
+	if err != nil {
+		t.Fatalf("load snapshot failed: %v", err)
+	}
+	if loaded == nil {
+		t.Fatal("expected snapshot, got nil")
+	}
+	if len(loaded.Sessions) != 2 {
+		t.Fatalf("expected 2 sessions, got %d", len(loaded.Sessions))
+	}
+	if loaded.Sessions[0].Name != "test-session" {
+		t.Fatalf("expected test-session, got %s", loaded.Sessions[0].Name)
+	}
+	if len(loaded.Sessions[0].Windows) != 2 {
+		t.Fatalf("expected 2 windows, got %d", len(loaded.Sessions[0].Windows))
+	}
+	if loaded.Sessions[0].Windows[0].Name != "home" {
+		t.Fatalf("expected window name 'home', got %s", loaded.Sessions[0].Windows[0].Name)
+	}
+}
+
+func TestLoadSnapshotNotFound(t *testing.T) {
+	stateDir := t.TempDir()
+	t.Setenv("XDG_STATE_HOME", stateDir)
+
+	loaded, err := LoadSnapshot()
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if loaded != nil {
+		t.Fatal("expected nil snapshot when file doesn't exist")
+	}
+}
+
 func TestAppendAndListTrimsOldEntries(t *testing.T) {
 	logDir := t.TempDir()
 	path := filepath.Join(logDir, "session-log.jsonl")

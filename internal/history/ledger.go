@@ -23,6 +23,13 @@ const (
 	ActionAttachExisting Action = "attach-existing"
 )
 
+// Window represents a tmux window state for restoration.
+type Window struct {
+	Index int    `json:"index"`
+	Name  string `json:"name"`
+	Path  string `json:"path,omitempty"`
+}
+
 // Entry captures a single launch event.
 type Entry struct {
 	Timestamp   time.Time `json:"ts"`
@@ -30,6 +37,7 @@ type Entry struct {
 	SessionName string    `json:"sessionName"`
 	InvokeDir   string    `json:"invokeDir"`
 	TargetDir   string    `json:"targetDir"`
+	Windows     []Window  `json:"windows,omitempty"`
 }
 
 const maxEntries = 200
@@ -173,4 +181,91 @@ func logFilePath() (string, error) {
 		base = filepath.Join(home, ".local", "state")
 	}
 	return filepath.Join(base, "p", "session-log.jsonl"), nil
+}
+
+// SessionSnapshot represents a saved session state for restoration.
+type SessionSnapshot struct {
+	Name    string   `json:"name"`
+	Path    string   `json:"path"`
+	Windows []Window `json:"windows,omitempty"`
+}
+
+// Snapshot represents the saved state of all sessions.
+type Snapshot struct {
+	Timestamp time.Time         `json:"ts"`
+	Sessions  []SessionSnapshot `json:"sessions"`
+}
+
+// SaveSnapshot writes the current session state to the snapshot file.
+func SaveSnapshot(snapshot Snapshot) error {
+	path, err := snapshotFilePath()
+	if err != nil {
+		return err
+	}
+
+	dir := filepath.Dir(path)
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		return err
+	}
+
+	data, err := json.MarshalIndent(snapshot, "", "  ")
+	if err != nil {
+		return err
+	}
+
+	tmp, err := os.CreateTemp(dir, "snapshot-*.tmp")
+	if err != nil {
+		return err
+	}
+	tmpName := tmp.Name()
+
+	if _, err := tmp.Write(data); err != nil {
+		tmp.Close()
+		os.Remove(tmpName)
+		return err
+	}
+	if err := tmp.Close(); err != nil {
+		os.Remove(tmpName)
+		return err
+	}
+	if err := os.Rename(tmpName, path); err != nil {
+		os.Remove(tmpName)
+		return err
+	}
+	return nil
+}
+
+// LoadSnapshot reads the snapshot file if it exists.
+// Returns nil, nil if no snapshot exists.
+func LoadSnapshot() (*Snapshot, error) {
+	path, err := snapshotFilePath()
+	if err != nil {
+		return nil, err
+	}
+
+	data, err := os.ReadFile(path)
+	if err != nil {
+		if errors.Is(err, os.ErrNotExist) {
+			return nil, nil
+		}
+		return nil, err
+	}
+
+	var snapshot Snapshot
+	if err := json.Unmarshal(data, &snapshot); err != nil {
+		return nil, fmt.Errorf("failed to decode snapshot: %w", err)
+	}
+	return &snapshot, nil
+}
+
+func snapshotFilePath() (string, error) {
+	base := os.Getenv("XDG_STATE_HOME")
+	if base == "" {
+		home, err := os.UserHomeDir()
+		if err != nil {
+			return "", fmt.Errorf("failed to determine home directory: %w", err)
+		}
+		base = filepath.Join(home, ".local", "state")
+	}
+	return filepath.Join(base, "p", "snapshot.json"), nil
 }

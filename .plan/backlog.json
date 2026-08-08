@@ -1,5 +1,5 @@
 {
-  "lastSequence": 31,
+  "lastSequence": 33,
   "items": [
     {
       "id": 28,
@@ -441,6 +441,31 @@
       "source": "/pro:bug",
       "sourceBranch": "fix/p-log-empty-history",
       "createdAt": "2026-03-05T09:42:26Z",
+      "status": "in-progress"
+    },
+    {
+      "id": 32,
+      "title": "Session store/restore facility exploration",
+      "description": "Spike to investigate whether P already has a facility that stores and restores the session if the tmux server is killed. Exploring: session-log.jsonl ledger capabilities, what data is persisted, what could be restored.",
+      "category": "spike",
+      "severity": "medium",
+      "fingerprint": "spike|32|session-store-restore-facility",
+      "source": "/pro:spike",
+      "sourceBranch": "spike/session-store-restore-facility",
+      "createdAt": "2026-05-05T00:00:00Z",
+      "status": "resolved",
+      "resolvedAt": "2026-05-06T00:30:00Z"
+    },
+    {
+      "id": 33,
+      "title": "Session snapshot and restore",
+      "description": "Add p --snapshot and p --restore commands. Snapshot captures all running sessions with their windows to snapshot.json. Restore recreates sessions from the last snapshot after tmux server restart.",
+      "category": "feature",
+      "severity": "medium",
+      "fingerprint": "feature|33|session-snapshot-restore",
+      "source": "/pro:feature",
+      "sourceBranch": "feat/session-snapshot-restore",
+      "createdAt": "2026-05-06T00:30:00Z",
       "status": "in-progress"
     }
   ]

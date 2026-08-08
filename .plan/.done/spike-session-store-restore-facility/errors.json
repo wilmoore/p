@@ -1,0 +1,12 @@
+{
+  "attempts": [
+    {
+      "timestamp": "2026-05-06T03:52:13Z",
+      "tool": "Bash",
+      "error": "cat << 'EOF' | go run -\npackage main\n\nimport (\n\t\"fmt\"\n\t\"github.com/wilmoore/p/internal/tmux\"\n)\n\nfunc main() {\n\tsessions, _ := tmux.ListSessions()\n\tif len(sessions) == 0 {\n\t\tfmt.Println(\"No sessions\")",
+      "status": "unresolved"
+    }
+  ],
+  "strikeCount": 1,
+  "lastErrorHash": "6f41b0e4"
+}

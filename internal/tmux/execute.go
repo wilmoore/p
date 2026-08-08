@@ -41,27 +41,31 @@ func SanitizeSessionName(name string) string {
 	return string(result)
 }
 
-// exactTmuxName prefixes a session/window name with "=" to use tmux's exact-target syntax.
-// This prevents tmux from interpreting dots in names as pane separators.
-// For example, "llama_cpp" becomes "=llama_cpp" to match the exact session name,
-// not a window or pane within it.
-func exactTmuxName(name string) string {
-	return "=" + name
+// exactSessionTarget returns a tmux target for a session using exact-match syntax.
+// Format: "=sessionname:" (the colon is required for exact matching to work).
+func exactSessionTarget(sessionName string) string {
+	return "=" + sessionName + ":"
+}
+
+// exactWindowTarget returns a tmux target for a specific window using exact-match syntax.
+// Format: "=sessionname:windowindex"
+func exactWindowTarget(sessionName string, windowIndex string) string {
+	return "=" + sessionName + ":" + windowIndex
 }
 
 // AttachToSession attaches to or switches to an existing session.
 // Applies p's configuration to ensure consistent styling regardless of how the session was created.
 func AttachToSession(sessionName string) error {
 	// Configure the session before attaching (ensures consistent styling)
-	configureSession(sessionName)
+	ConfigureSession(sessionName)
 
 	// Check if we're inside tmux
 	if os.Getenv("TMUX") != "" {
 		// Inside tmux: switch client
-		return execTmux("switch-client", "-t", exactTmuxName(sessionName))
+		return execTmux("switch-client", "-t", exactSessionTarget(sessionName))
 	}
 	// Outside tmux: attach
-	return execTmux("attach-session", "-t", exactTmuxName(sessionName))
+	return execTmux("attach-session", "-t", exactSessionTarget(sessionName))
 }
 
 // CreateSession prepares a tmux session without attaching.
@@ -83,8 +87,8 @@ func CreateSession(sessionName, workingDir string) (LaunchAction, error) {
 		return "", err
 	}
 
-	configureSession(sessionName)
-	createDefaultWindows(sessionName, workingDir)
+	ConfigureSession(sessionName)
+	CreateDefaultWindows(sessionName, workingDir)
 	return LaunchActionCreate, nil
 }
 
@@ -191,9 +195,9 @@ func fingerprintPath(p string) (pathFingerprint, error) {
 	return fp, nil
 }
 
-// createDefaultWindows creates default windows for a new session based on P_WINDOWS env var.
+// CreateDefaultWindows creates default windows for a new session based on P_WINDOWS env var.
 // Default: home,cmd
-func createDefaultWindows(sessionName, workingDir string) {
+func CreateDefaultWindows(sessionName, workingDir string) {
 	// Get window names from env or use default
 	windowsEnv := os.Getenv("P_WINDOWS")
 	if windowsEnv == "" {
@@ -205,26 +209,26 @@ func createDefaultWindows(sessionName, workingDir string) {
 		return
 	}
 
-	target := exactTmuxName(sessionName)
+	sessionTarget := exactSessionTarget(sessionName)
 
 	// Rename first window (index 0)
-	runTmuxSilent("rename-window", "-t", target+":0", strings.TrimSpace(windows[0]))
+	runTmuxSilent("rename-window", "-t", exactWindowTarget(sessionName, "0"), strings.TrimSpace(windows[0]))
 
 	// Create additional windows
 	for i := 1; i < len(windows); i++ {
 		name := strings.TrimSpace(windows[i])
-		runTmuxSilent("new-window", "-t", target, "-c", workingDir, "-n", name)
+		runTmuxSilent("new-window", "-t", sessionTarget, "-c", workingDir, "-n", name)
 	}
 
 	// Select window 0
-	runTmuxSilent("select-window", "-t", target+":0")
+	runTmuxSilent("select-window", "-t", exactWindowTarget(sessionName, "0"))
 }
 
-// configureSession injects minimal ergonomic defaults into a tmux session.
+// ConfigureSession injects minimal ergonomic defaults into a tmux session.
 // Per ADR-002: vi-style copy mode bindings
 // Per ADR-005: color-agnostic status bar styling
-func configureSession(sessionName string) {
-	target := exactTmuxName(sessionName)
+func ConfigureSession(sessionName string) {
+	target := exactSessionTarget(sessionName)
 
 	// Vi-style copy mode (ADR-002)
 	runTmuxSilent("set-option", "-t", target, "mode-keys", "vi")
