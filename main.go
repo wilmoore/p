@@ -17,7 +17,7 @@ import (
 )
 
 // Version is set at build time via -ldflags "-X main.Version=vX.Y.Z"
-var Version = "0.4.0"
+var Version = "0.5.0"
 
 const usage = `p - minimal tmux session switcher
 
@@ -26,6 +26,8 @@ Usage:
   p <path>                   Create new session in directory (use . for current directory)
   p <path> --name <custom>   Create session with a custom name
   p --log                    Browse session history ledger
+  p --kill                   Kill the current session (inside tmux)
+  p --kill --name <session>  Kill a specific session
   p --snapshot               Save current sessions state for later restore
   p --restore                Restore sessions from last snapshot
   p --version                Show version information
@@ -44,6 +46,8 @@ Examples:
   p savvyai/pr   Create session named "savvyai-pr"
   p ./revenue --name savvy-revenue
   p --log        Inspect or relaunch recent sessions
+  p --kill       Kill the current tmux session
+  p --kill --name api-server
 `
 
 func main() {
@@ -68,6 +72,8 @@ func run() error {
 		return nil
 	case commandHistory:
 		return showHistory()
+	case commandKill:
+		return killSession(cmd.sessionName)
 	case commandSnapshot:
 		return snapshotCurrentState()
 	case commandRestore:
@@ -79,6 +85,20 @@ func run() error {
 	default:
 		return fmt.Errorf("unknown command")
 	}
+}
+
+func killSession(sessionName string) error {
+	if sessionName == "" {
+		if os.Getenv("TMUX") == "" {
+			return errors.New("--kill requires --name when run outside tmux")
+		}
+		var err error
+		sessionName, err = tmux.CurrentSessionName()
+		if err != nil {
+			return fmt.Errorf("failed to determine current tmux session: %w", err)
+		}
+	}
+	return tmux.KillSession(sessionName)
 }
 
 func showSessionSelector() error {
@@ -457,6 +477,7 @@ const (
 	commandSelector commandKind = iota
 	commandCreate
 	commandHistory
+	commandKill
 	commandSnapshot
 	commandRestore
 	commandVersion
@@ -483,6 +504,37 @@ func parseArgs(args []string) (*command, error) {
 			return nil, fmt.Errorf("--log cannot be combined with other arguments")
 		}
 		return &command{kind: commandHistory}, nil
+	case "--kill":
+		cmd := &command{kind: commandKill}
+		nameSet := false
+		for i := 1; i < len(args); i++ {
+			arg := args[i]
+			if strings.HasPrefix(arg, "--name=") {
+				if nameSet {
+					return nil, errors.New("--name cannot be specified more than once")
+				}
+				cmd.sessionName = strings.TrimPrefix(arg, "--name=")
+				if cmd.sessionName == "" {
+					return nil, errors.New("--name requires a value")
+				}
+				nameSet = true
+				continue
+			}
+			if arg == "--name" {
+				if nameSet {
+					return nil, errors.New("--name cannot be specified more than once")
+				}
+				if i+1 >= len(args) || args[i+1] == "" || strings.HasPrefix(args[i+1], "--") {
+					return nil, errors.New("--name requires a value")
+				}
+				cmd.sessionName = args[i+1]
+				nameSet = true
+				i++
+				continue
+			}
+			return nil, fmt.Errorf("unknown option for --kill: %s", arg)
+		}
+		return cmd, nil
 	case "--snapshot":
 		if len(args) > 1 {
 			return nil, fmt.Errorf("--snapshot cannot be combined with other arguments")

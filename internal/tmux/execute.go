@@ -68,6 +68,25 @@ func AttachToSession(sessionName string) error {
 	return execTmux("attach-session", "-t", exactSessionTarget(sessionName))
 }
 
+// KillSession immediately kills an existing session by exact name.
+func KillSession(sessionName string) error {
+	if sessionName == "" {
+		return fmt.Errorf("session name is required")
+	}
+	args := []string{"-f", "/dev/null", "kill-session", "-t", exactSessionTarget(sessionName)}
+	cmd := exec.Command("tmux", args...)
+	var stderr bytes.Buffer
+	cmd.Stderr = &stderr
+	if err := cmd.Run(); err != nil {
+		msg := strings.TrimSpace(stderr.String())
+		if msg == "" {
+			msg = err.Error()
+		}
+		return fmt.Errorf("failed to kill tmux session %q: %s", sessionName, msg)
+	}
+	return nil
+}
+
 // CreateSession prepares a tmux session without attaching.
 // Returns LaunchActionCreate when a new session was created, or
 // LaunchActionAttachExisting when a matching session already exists.

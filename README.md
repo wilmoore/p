@@ -58,6 +58,8 @@ p ~/projects/app   # Create session in specific directory
 p savvyai/pr       # Create session named "savvyai-pr"
 p ./revenue --name savvy-revenue   # Custom session name
 p --log            # Inspect and relaunch from history
+p --kill           # Kill current session (inside tmux)
+p --kill --name api-server   # Kill a specific session
 p --snapshot       # Save current sessions for later restore
 p --restore        # Restore sessions from last snapshot
 p --help           # Show help
@@ -111,6 +113,17 @@ p --log
 ```
 
 You'll see the familiar selector populated with recent launches (session, action, timestamp, directories). Filter just like the main view, press **Enter** to relaunch a highlighted entry, or **Esc** to exit after inspecting. History is stored at `${XDG_STATE_HOME:-~/.local/state}/p/session-log.jsonl` (override with `P_HISTORY_PATH`).
+
+### Kill Sessions
+
+Kill the session you are currently attached to, or target one by exact name:
+
+```bash
+p --kill
+p --kill --name api-server
+```
+
+`p --kill` requires an attached tmux client. From outside tmux, pass `--name`. Kills are immediate and do not prompt for confirmation.
 
 ### Session Snapshot & Restore
 
