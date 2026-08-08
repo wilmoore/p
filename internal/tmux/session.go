@@ -20,6 +20,26 @@ type Window struct {
 	Path  string `json:"path,omitempty"`
 }
 
+// CurrentSessionName returns the session attached to the current tmux client.
+func CurrentSessionName() (string, error) {
+	cmd := exec.Command("tmux", "-f", "/dev/null", "display-message", "-p", "#{session_name}")
+	var stdout, stderr bytes.Buffer
+	cmd.Stdout = &stdout
+	cmd.Stderr = &stderr
+	if err := cmd.Run(); err != nil {
+		msg := strings.TrimSpace(stderr.String())
+		if msg == "" {
+			msg = err.Error()
+		}
+		return "", fmt.Errorf("tmux display-message failed: %s", msg)
+	}
+	name := strings.TrimSpace(stdout.String())
+	if name == "" {
+		return "", fmt.Errorf("tmux returned an empty session name")
+	}
+	return name, nil
+}
+
 // ListSessions returns all existing tmux sessions.
 // Returns empty slice if no server is running.
 func ListSessions() ([]Session, error) {

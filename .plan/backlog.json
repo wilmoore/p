@@ -1,6 +1,18 @@
 {
-  "lastSequence": 33,
+  "lastSequence": 34,
   "items": [
+    {
+      "id": 34,
+      "title": "Add kill session command",
+      "description": "Add `p --kill` to kill the current session when invoked inside tmux and `p --kill --name <session-name>` to kill an explicitly named session. Use exact tmux targets, require no confirmation, reject bare `--kill` outside tmux, and document and test the new command.",
+      "category": "feature",
+      "severity": "medium",
+      "fingerprint": "feature|34|add-kill-session-command",
+      "source": "/pro:feature",
+      "sourceBranch": "feat/add-kill-session-command",
+      "createdAt": "2026-08-07T21:37:58Z",
+      "status": "in-progress"
+    },
     {
       "id": 28,
       "title": "Default windows on new session + consistent background",

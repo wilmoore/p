@@ -20,12 +20,20 @@ func TestParseArgs(t *testing.T) {
 		{"version", []string{"--version"}, commandVersion, "", "", false},
 		{"help", []string{"--help"}, commandHelp, "", "", false},
 		{"history", []string{"--log"}, commandHistory, "", "", false},
+		{"kill current", []string{"--kill"}, commandKill, "", "", false},
+		{"kill named", []string{"--kill", "--name", "api"}, commandKill, "", "api", false},
+		{"kill named equals", []string{"--kill", "--name=api"}, commandKill, "", "api", false},
 		{"create", []string{"proj"}, commandCreate, "proj", "", false},
 		{"create name", []string{"proj", "--name", "custom"}, commandCreate, "proj", "custom", false},
 		{"create name equals", []string{"proj", "--name=nice"}, commandCreate, "proj", "nice", false},
 		{"history extra", []string{"--log", "foo"}, 0, "", "", true},
 		{"unknown flag", []string{"proj", "--foo"}, 0, "", "", true},
 		{"name missing value", []string{"proj", "--name"}, 0, "", "", true},
+		{"kill name missing value", []string{"--kill", "--name"}, 0, "", "", true},
+		{"kill name followed by option", []string{"--kill", "--name", "--help"}, 0, "", "", true},
+		{"kill name empty", []string{"--kill", "--name="}, 0, "", "", true},
+		{"kill duplicate name", []string{"--kill", "--name", "api", "--name=web"}, 0, "", "", true},
+		{"kill path rejected", []string{"--kill", "api"}, 0, "", "", true},
 	}
 
 	for _, tt := range tests {
@@ -52,6 +60,15 @@ func TestParseArgs(t *testing.T) {
 				t.Fatalf("session name mismatch: got %q want %q", cmd.sessionName, tt.sessionName)
 			}
 		})
+	}
+}
+
+func TestKillSessionRequiresNameOutsideTmux(t *testing.T) {
+	t.Setenv("TMUX", "")
+
+	err := killSession("")
+	if err == nil || err.Error() != "--kill requires --name when run outside tmux" {
+		t.Fatalf("got error %v", err)
 	}
 }
 
